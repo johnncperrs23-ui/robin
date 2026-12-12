@@ -6,7 +6,10 @@ from langchain_ollama import ChatOllama
 from typing import Callable, Optional, List
 from langchain_anthropic import ChatAnthropic
 from langchain_google_genai import ChatGoogleGenerativeAI
-from langchain_mistralai import ChatMistralAI
+try:
+    from langchain_mistralai import ChatMistralAI
+except ImportError:  # optional: lets Robin run where `tokenizers` can't be built (e.g. Termux)
+    ChatMistralAI = None
 import model_registry
 from langchain_core.callbacks.base import BaseCallbackHandler
 import hashlib
@@ -157,6 +160,9 @@ def _provider_constructor(provider: str, model_name: str,
                 "constructor_params": {"model": model_name,
                                        "google_api_key": cfg.google_api_key}}
     if provider == "mistral":
+        if ChatMistralAI is None:
+            raise ImportError("Mistral models need the langchain-mistralai package "
+                              "(and tokenizers), which isn't installed.")
         return {"class": ChatMistralAI,
                 "constructor_params": {"model": model_name,
                                        "api_key": cfg.mistral_api_key}}
